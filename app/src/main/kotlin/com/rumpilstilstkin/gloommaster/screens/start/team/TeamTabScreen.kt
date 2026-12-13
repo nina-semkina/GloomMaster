@@ -33,7 +33,7 @@ internal fun TeamTabScreen(
     openTeamAchievements: () -> Unit,
     openGlobalAchievements: () -> Unit,
     playCurrentScenario: () -> Unit,
-    donate: () -> Unit,
+    donate: (Int) -> Unit,
 ) {
     if (state is TeamTabUiState.Data) {
         val team = state.currentTeam

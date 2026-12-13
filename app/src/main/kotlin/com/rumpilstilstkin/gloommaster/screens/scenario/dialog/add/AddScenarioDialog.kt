@@ -22,7 +22,6 @@ import com.rumpilstilstkin.gloommaster.screens.models.toHumanReadable
 import com.rumpilstilstkin.gloommaster.testtags.screens.scenario.dialog.add.AddScenarioDialogTestTags
 import com.rumpilstilstkin.gloommaster.ui.scenario.ScenarioInfoItem
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddScenarioDialog(
     scenario: ShortScenarioUI,

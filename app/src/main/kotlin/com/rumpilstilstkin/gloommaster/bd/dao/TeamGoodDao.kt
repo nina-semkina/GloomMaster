@@ -23,6 +23,18 @@ interface TeamGoodDao {
         goodId: Int,
     )
 
+    @Query(
+        """
+        DELETE FROM TeamGoodBd
+        WHERE teamId = :teamId
+          AND goodId IN (SELECT goodId FROM GoodBd WHERE displayNumber IN (:numbers))
+        """,
+    )
+    suspend fun deleteByNumbers(
+        teamId: Int,
+        numbers: List<Int>,
+    )
+
     @Query("DELETE FROM TeamGoodBd WHERE teamId = :teamId")
     suspend fun deleteAllForTeam(teamId: Int)
 

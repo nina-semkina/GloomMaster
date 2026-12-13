@@ -83,7 +83,7 @@ class GetTeamProsperityUseCase @Inject constructor() {
                     prosperitySource = prosperityValue,
                     prosperityLevel = 9,
                     prosperityLevelValue = 0,
-                    prosperityRange = IntRange(0, 0),
+                    prosperityRange = IntRange(0, 1),
                 )
             }
         }

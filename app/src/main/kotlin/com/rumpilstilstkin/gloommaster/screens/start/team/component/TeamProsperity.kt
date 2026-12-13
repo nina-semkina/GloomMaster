@@ -19,9 +19,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rumpilstilstkin.gloommaster.R
 import com.rumpilstilstkin.gloommaster.designsystem.components.GloomCard
-import com.rumpilstilstkin.gloommaster.designsystem.components.counter.GloomCountButton
+import com.rumpilstilstkin.gloommaster.designsystem.components.counter.GloomCounterSmall
 import com.rumpilstilstkin.gloommaster.designsystem.components.counter.GloomGloomCounterProgress
-import com.rumpilstilstkin.gloommaster.designsystem.components.counter.PickerButtonType
 import com.rumpilstilstkin.gloommaster.designsystem.components.text.GloomHeader
 import com.rumpilstilstkin.gloommaster.designsystem.theme.GloomhavenMasterTheme
 import com.rumpilstilstkin.gloommaster.domain.entity.Prosperity
@@ -34,7 +33,7 @@ internal fun TeamProsperity(
     churchValueForNextProsperity: Int,
     modifier: Modifier = Modifier,
     updateProsperity: (Int) -> Unit,
-    donate: () -> Unit,
+    donate: (Int) -> Unit,
 ) = Column(
     modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -102,23 +101,12 @@ internal fun TeamProsperity(
                     )
                 }
                 Spacer(Modifier.width(24.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        text = churchValue.toString(),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
 
-                    GloomCountButton(
-                        modifier = Modifier.testTag(TeamProsperityTestTags.DONATE),
-                        value = churchValue,
-                        type = PickerButtonType.PLUS,
-                        onValueChange = { donate() },
-                    )
-                }
+                GloomCounterSmall(
+                    value = churchValue,
+                    intRange = IntRange(0, Int.MAX_VALUE),
+                    onValueChange = { donate(it) },
+                )
             }
         }
     }
@@ -130,7 +118,7 @@ private fun TeamProsperitySample() {
     GloomhavenMasterTheme {
         TeamProsperity(
             prosperity = Prosperity.fixture(),
-            churchValue = 100,
+            churchValue = 0,
             churchValueForNextProsperity = 150,
             updateProsperity = {},
             donate = {},

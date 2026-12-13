@@ -30,6 +30,7 @@ class TeamMapperTest {
 
         // Then
         expectThat(bd.name).isEqualTo("Squad")
+        expectThat(bd.churchValue).isEqualTo(0)
         expectThat(bd.packs).isEqualTo(listOf("MAIN", "FORGOTTEN_CIRCLES"))
         expectThat(bd.difficultyLevel).isEqualTo(DifficultyLevel.HARD.value)
     }
@@ -111,7 +112,7 @@ class TeamMapperTest {
             reputation = 7,
             prosperity = 10,
             packs = listOf(PackType.FORGOTTEN_CIRCLES),
-            churchValue = 100,
+            churchValue = 0,
             difficultyLevel = DifficultyLevel.VERY_HARD,
             countRetiredCharacters = 1,
         )
@@ -123,7 +124,7 @@ class TeamMapperTest {
         expectThat(bd.teamId).isEqualTo(5)
         expectThat(bd.packs).isEqualTo(listOf("FORGOTTEN_CIRCLES"))
         expectThat(bd.difficultyLevel).isEqualTo(DifficultyLevel.VERY_HARD.value)
-        expectThat(bd.churchValue).isEqualTo(100)
+        expectThat(bd.churchValue).isEqualTo(short.churchValue)
     }
 
     @Test
@@ -143,7 +144,7 @@ class TeamMapperTest {
             difficultyLevel: Int = DifficultyLevel.NORMAL.value,
             reputation: Int = 0,
             prosperity: Int = 0,
-            churchValue: Int = 100,
+            churchValue: Int = 0,
         ): TeamBd = TeamBd(
             teamId = teamId,
             name = name,

@@ -104,10 +104,17 @@ class TeamRepository @Inject constructor(
         teamDao.updateProsperity(teamId, prosperity)
     }
 
-    suspend fun donate(teamId: Int): Int {
-        val team = teamDao.findById(teamId)
-        val newValue = team?.churchValue?.plus(10) ?: 0
-        teamDao.updateDonateValue(teamId, team?.churchValue?.plus(10) ?: 0)
+    fun beginDonationCorrectionCheck(): Boolean {
+        if (currentTeamDatasource.isDonationCorrectionChecked) return false
+        currentTeamDatasource.isDonationCorrectionChecked = true
+        return true
+    }
+
+    suspend fun updateChurchDonate(
+        teamId: Int,
+        newValue: Int,
+    ): Int {
+        teamDao.updateDonateValue(teamId, newValue)
         return newValue
     }
 
@@ -130,12 +137,10 @@ class TeamRepository @Inject constructor(
 
     private suspend fun updateCurrentTeam() {
         val currentTeamId = currentTeamDatasource.currentTeam
-        val team = teamDao.findById(currentTeamId)
-        if (currentTeamId != CurrentTeamDatasource.EMPTY_TEAM && team != null) {
-            _currentTeam.emit(
-                Result.success(team.teamId),
-            )
+        if (currentTeamId != CurrentTeamDatasource.EMPTY_TEAM && teamDao.findById(currentTeamId) != null) {
+            _currentTeam.emit(Result.success(currentTeamId))
         } else {
+            currentTeamDatasource.isDonationCorrectionChecked = true
             _currentTeam.emit(Result.failure(NotFoundException()))
         }
     }

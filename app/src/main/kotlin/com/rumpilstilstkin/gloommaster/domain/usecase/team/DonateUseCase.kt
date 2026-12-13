@@ -10,9 +10,14 @@ class DonateUseCase @Inject constructor(
     private val updateTeamProsperityUseCase: UpdateTeamProsperityUseCase,
     private val getTeamProsperityUseCase: GetTeamProsperityUseCase,
 ) {
-    suspend operator fun invoke(oldChurchValue: Int) {
+    suspend operator fun invoke() {
         val team = teamRepository.currentTeam.first() ?: return
-        val churchValue = teamRepository.donate(team.teamId)
+        val oldChurchValue = team.churchValue
+        val churchValue =
+            teamRepository.updateChurchDonate(
+                team.teamId,
+                oldChurchValue.plus(10),
+            )
         val prosperity = getTeamProsperityUseCase(team.prosperity)
         if (churchValue == getNextChurchValueUseCase(oldChurchValue)) {
             val newProsperityLevelValue =

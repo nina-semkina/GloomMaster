@@ -7,6 +7,7 @@ import com.rumpilstilstkin.gloommaster.domain.usecase.scenario.CreateActiveScena
 import com.rumpilstilstkin.gloommaster.domain.usecase.team.DonateUseCase
 import com.rumpilstilstkin.gloommaster.domain.usecase.team.GetCurrentTeamUseCase
 import com.rumpilstilstkin.gloommaster.domain.usecase.team.GetNextChurchValueUseCase
+import com.rumpilstilstkin.gloommaster.domain.usecase.team.UnDonateUseCase
 import com.rumpilstilstkin.gloommaster.domain.usecase.team.UpdateTeamProsperityUseCase
 import com.rumpilstilstkin.gloommaster.domain.usecase.team.UpdateTeamReputationUseCase
 import com.rumpilstilstkin.gloommaster.navigation.GlHelperScreen
@@ -20,6 +21,7 @@ import com.rumpilstilstkin.gloommaster.screens.models.toUi
 import com.rumpilstilstkin.gloommaster.screens.scenario.dialog.delete.DeleteScenarioDialogContract
 import com.rumpilstilstkin.gloommaster.screens.scenario.dialog.menu.MenuScenarioDialogContract
 import com.rumpilstilstkin.gloommaster.screens.scenario.dialog.menu.MenuScenarioResult
+import com.rumpilstilstkin.gloommaster.screens.start.team.deletegoods.DeleteProsperityGoodsDialogContract
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
@@ -39,6 +41,7 @@ class TeamTabViewModel @Inject constructor(
     private val updateTeamReputationUseCase: UpdateTeamReputationUseCase,
     private val createActiveScenarioUseCase: CreateActiveScenarioUseCase,
     private val donateUseCase: DonateUseCase,
+    private val unDonateUseCase: UnDonateUseCase,
     private val getNextChurchValueUseCase: GetNextChurchValueUseCase,
 ) : ViewModel() {
     private val _screenEvents = Channel<ScreenEffect>(Channel.BUFFERED)
@@ -83,9 +86,8 @@ class TeamTabViewModel @Inject constructor(
         viewModelScope.launch {
             when (action) {
                 is TeamTabAction.UpdateProsperity -> {
-                    updateTeamProsperityUseCase(
-                        newProsperityLevelValue = action.value,
-                    )
+                    updateTeamProsperityUseCase(action.value)
+                        ?.let { openDeleteProsperityGoodsDialog(it) }
                 }
 
                 is TeamTabAction.UpdateReputation -> {
@@ -106,10 +108,14 @@ class TeamTabViewModel @Inject constructor(
                     _screenEvents.send(ScreenEffect.Navigation(Screen(Scenario)))
                 }
 
-                TeamTabAction.Donate -> {
-                    donateUseCase(
-                        oldChurchValue = state.currentTeam.churchValue,
-                    )
+                is TeamTabAction.Donate -> {
+                    val diff = action.value - state.currentTeam.churchValue
+                    if (diff > 0) {
+                        donateUseCase()
+                    } else if (diff < 0) {
+                        unDonateUseCase()
+                            ?.let { openDeleteProsperityGoodsDialog(it) }
+                    }
                 }
 
                 is TeamTabAction.SelectScenario -> {
@@ -144,6 +150,16 @@ class TeamTabViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private suspend fun openDeleteProsperityGoodsDialog(decrease: Pair<Int, Int>) {
+        val session =
+            createOverlaySession(
+                contract = DeleteProsperityGoodsDialogContract,
+                input = decrease,
+                onResult = { },
+            )
+        _screenEvents.send(ScreenEffect.OpenDialog(session))
     }
 
     private fun openDeleteScenarioDialog(scenario: ShortScenarioUI) {

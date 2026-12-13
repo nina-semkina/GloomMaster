@@ -125,6 +125,12 @@
     <string name="select_team">Выбрать команду</string>
     <string name="team_settings">Настройки команды</string>
     <string name="delete_scenario">Удалить сценарий</string>
+    <string name="donation_correction_title">Начальное значение пожертвований изменилось</string>
+    <string name="donation_correction_description">При создании команды к сумме пожертвований автоматически добавлялось 100 золотых. Вычесть их из общей суммы? Процветание и предметы в магазине не изменятся.</string>
+    <string name="donation_correction_apply">Да</string>
+    <string name="donation_correction_keep">Нет</string>
+    <string name="delete_prosperity_goods_dialog_title">Уровень процветания снизился</string>
+    <string name="delete_prosperity_goods_dialog_description">Удалить из магазина команды предметы, открытые на %1$d-м уровне процветания?</string>
     <string name="delete_scenario_dialog_title">Удалить сценарий.</string>
     <string name="delete_scenario_dialog_description">Вы точно хотите удалить сценарий %1$s из списка сценариев команды</string>
     <string name="ok">Ok</string>

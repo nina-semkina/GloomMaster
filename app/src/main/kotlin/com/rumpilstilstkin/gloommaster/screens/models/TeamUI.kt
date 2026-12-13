@@ -38,7 +38,7 @@ data class TeamUI(
                         ShortScenarioUI.fixture(2),
                     ),
                 hasActiveScenario = true,
-                churchValue = 100,
+                churchValue = 0,
                 churchValueForNextProsperity = 150,
             )
     }

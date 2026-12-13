@@ -4,8 +4,6 @@ import com.rumpilstilstkin.gloommaster.data.TeamRepository
 import com.rumpilstilstkin.gloommaster.domain.entity.ShortTeamInfo
 import com.rumpilstilstkin.gloommaster.domain.usecase.goods.AddGoodsToTeamByNumbersUseCase
 import com.rumpilstilstkin.gloommaster.domain.usecase.goods.GetGoodNumbersForLevelUseCase
-import com.rumpilstilstkin.gloommaster.domain.usecase.team.GetTeamProsperityUseCase
-import com.rumpilstilstkin.gloommaster.domain.usecase.team.UpdateTeamProsperityUseCase
 import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
@@ -14,6 +12,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -23,6 +23,14 @@ class UpdateTeamProsperityUseCaseTest {
     private val getGoodsForLevelUseCase = GetGoodNumbersForLevelUseCase()
     private val addGoodsToTeamUseCase: AddGoodsToTeamByNumbersUseCase = mockk(relaxed = true)
 
+    private val sut =
+        UpdateTeamProsperityUseCase(
+            teamRepository,
+            getTeamProsperityUseCase,
+            getGoodsForLevelUseCase,
+            addGoodsToTeamUseCase,
+        )
+
     @Test
     fun `given different new value same level when invoked then prosperity is moved within level`() = runTest(UnconfinedTestDispatcher()) {
         // Given — prosperity=2 → level 1, value 2; new value 1
@@ -30,16 +38,9 @@ class UpdateTeamProsperityUseCaseTest {
         val team = ShortTeamInfo.fixture(teamId = 7, prosperity = 2)
         every { teamRepository.currentTeam } returns flowOf(team)
         coJustRun { teamRepository.updateProsperity(7, 1) }
-        val sut =
-            UpdateTeamProsperityUseCase(
-                teamRepository,
-                getTeamProsperityUseCase,
-                getGoodsForLevelUseCase,
-                addGoodsToTeamUseCase,
-            )
 
         // When
-        sut(newProsperityLevelValue = 1)
+        assertNull(sut(newProsperityLevelValue = 1))
 
         // Then
         coVerify(exactly = 1) { teamRepository.updateProsperity(7, 1) }
@@ -53,16 +54,9 @@ class UpdateTeamProsperityUseCaseTest {
         val team = ShortTeamInfo.fixture(teamId = 7, prosperity = 3)
         every { teamRepository.currentTeam } returns flowOf(team)
         coJustRun { teamRepository.updateProsperity(7, 4) }
-        val sut =
-            UpdateTeamProsperityUseCase(
-                teamRepository,
-                getTeamProsperityUseCase,
-                getGoodsForLevelUseCase,
-                addGoodsToTeamUseCase,
-            )
 
         // When
-        sut(newProsperityLevelValue = 3)
+        assertNull(sut(newProsperityLevelValue = 3))
 
         // Then — source +1; level rose 1→2 so add level-2 goods (15..21)
         coVerify(exactly = 1) { teamRepository.updateProsperity(7, 4) }
@@ -76,18 +70,10 @@ class UpdateTeamProsperityUseCaseTest {
         val team = ShortTeamInfo.fixture(teamId = 7, prosperity = 4)
         every { teamRepository.currentTeam } returns flowOf(team)
         coJustRun { teamRepository.updateProsperity(7, 3) }
-        val sut =
-            UpdateTeamProsperityUseCase(
-                teamRepository,
-                getTeamProsperityUseCase,
-                getGoodsForLevelUseCase,
-                addGoodsToTeamUseCase,
-            )
 
         // When
-        sut(newProsperityLevelValue = 0)
+        assertEquals(7 to 2, sut(newProsperityLevelValue = 0))
 
-        // Then — new level not greater, no goods added
         coVerify(exactly = 1) { teamRepository.updateProsperity(7, 3) }
         coVerify(exactly = 0) { addGoodsToTeamUseCase(any(), any()) }
     }
@@ -97,36 +83,24 @@ class UpdateTeamProsperityUseCaseTest {
         // Given — prosperity 0 → level 1 value 0 → isStartValue true; new value 0 → bail
         val team = ShortTeamInfo.fixture(teamId = 7, prosperity = 0)
         every { teamRepository.currentTeam } returns flowOf(team)
-        val sut =
-            UpdateTeamProsperityUseCase(
-                teamRepository,
-                getTeamProsperityUseCase,
-                getGoodsForLevelUseCase,
-                addGoodsToTeamUseCase,
-            )
 
         // When
-        sut(newProsperityLevelValue = 0)
+        assertNull(sut(newProsperityLevelValue = 0))
+        assertNull(sut(newProsperityLevelValue = -1))
 
         // Then
         coVerify(exactly = 0) { teamRepository.updateProsperity(any(), any()) }
     }
 
     @Test
-    fun `given prosperity at max when invoked then does nothing`() = runTest(UnconfinedTestDispatcher()) {
+    fun `increasing prosperity above maximum does nothing`() = runTest(UnconfinedTestDispatcher()) {
         // Given — prosperity 64 → level 9, isMax true
         val team = ShortTeamInfo.fixture(teamId = 7, prosperity = 64)
         every { teamRepository.currentTeam } returns flowOf(team)
-        val sut =
-            UpdateTeamProsperityUseCase(
-                teamRepository,
-                getTeamProsperityUseCase,
-                getGoodsForLevelUseCase,
-                addGoodsToTeamUseCase,
-            )
 
         // When
-        sut(newProsperityLevelValue = 5)
+        assertNull(sut(newProsperityLevelValue = 1))
+        assertNull(sut(newProsperityLevelValue = 5))
 
         // Then
         coVerify(exactly = 0) { teamRepository.updateProsperity(any(), any()) }
@@ -136,18 +110,21 @@ class UpdateTeamProsperityUseCaseTest {
     fun `given null current team when invoked then does nothing`() = runTest(UnconfinedTestDispatcher()) {
         // Given
         every { teamRepository.currentTeam } returns flowOf(null)
-        val sut =
-            UpdateTeamProsperityUseCase(
-                teamRepository,
-                getTeamProsperityUseCase,
-                getGoodsForLevelUseCase,
-                addGoodsToTeamUseCase,
-            )
 
         // When
-        sut(newProsperityLevelValue = 1)
+        assertNull(sut(newProsperityLevelValue = 1))
 
         // Then
         coVerify(exactly = 0) { teamRepository.updateProsperity(any(), any()) }
+    }
+
+    @Test
+    fun `decrease from max reports level nine`() = runTest {
+        every { teamRepository.currentTeam } returns flowOf(ShortTeamInfo.fixture(teamId = 7, prosperity = 64))
+        coJustRun { teamRepository.updateProsperity(7, 63) }
+
+        assertEquals(7 to 9, sut(newProsperityLevelValue = 0))
+
+        coVerify(exactly = 1) { teamRepository.updateProsperity(7, 63) }
     }
 }

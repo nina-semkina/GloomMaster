@@ -15,7 +15,12 @@ class CurrentTeamDatasource @Inject constructor(
             preference.edit { putInt(CURRENT_TEAM, value) }
         }
 
+    var isDonationCorrectionChecked: Boolean
+        get() = preference.getBoolean(DONATION_CORRECTION_CHECKED, false)
+        set(value) = preference.edit { putBoolean(DONATION_CORRECTION_CHECKED, value) }
+
     companion object {
+        private const val DONATION_CORRECTION_CHECKED = "donationCorrectionChecked"
         private const val CURRENT_TEAM = "currentTeam"
         const val EMPTY_TEAM = -1
     }

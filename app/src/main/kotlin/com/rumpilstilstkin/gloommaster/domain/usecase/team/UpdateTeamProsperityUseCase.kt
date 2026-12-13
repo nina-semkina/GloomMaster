@@ -12,13 +12,12 @@ class UpdateTeamProsperityUseCase @Inject constructor(
     private val getGoodsForLevelUseCase: GetGoodNumbersForLevelUseCase,
     private val addGoodsToTeamUseCase: AddGoodsToTeamByNumbersUseCase,
 ) {
-    suspend operator fun invoke(newProsperityLevelValue: Int) {
-        val team = teamRepository.currentTeam.first() ?: return
+    suspend operator fun invoke(newProsperityLevelValue: Int): Pair<Int, Int>? {
+        val team = teamRepository.currentTeam.first() ?: return null
         val prosperity = getTeamProsperityUseCase(team.prosperity)
-        val prosperityIsMin = prosperity.isStartValue && newProsperityLevelValue == 0
-        if (prosperityIsMin || prosperity.isMax) {
-            return
-        }
+        if (newProsperityLevelValue !in prosperity.prosperityRange) return null
+        if (prosperity.isStartValue && newProsperityLevelValue == 0) return null
+        if (prosperity.isMax && newProsperityLevelValue > prosperity.prosperityLevelValue) return null
 
         val prosperityValue =
             if (prosperity.prosperityLevelValue == newProsperityLevelValue) {
@@ -37,6 +36,11 @@ class UpdateTeamProsperityUseCase @Inject constructor(
         val newProsperity = getTeamProsperityUseCase(prosperityValue)
         if (newProsperity.prosperityLevel > prosperity.prosperityLevel) {
             addGoodsToTeamUseCase(team.teamId, getGoodsForLevelUseCase(newProsperity.prosperityLevel))
+        }
+        return if (newProsperity.prosperityLevel < prosperity.prosperityLevel) {
+            team.teamId to prosperity.prosperityLevel
+        } else {
+            null
         }
     }
 }

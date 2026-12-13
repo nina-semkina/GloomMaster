@@ -21,6 +21,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -77,11 +78,11 @@ class TeamRepositoryTest {
     fun `given prefs holds EMPTY_TEAM when init runs then currentTeam emits null`() = runTest(UnconfinedTestDispatcher()) {
         // Given
         every { currentTeamDatasource.currentTeam } returns CurrentTeamDatasource.EMPTY_TEAM
-        coEvery { teamDao.findById(CurrentTeamDatasource.EMPTY_TEAM) } returns null
         val sut = newSut(TestScope(UnconfinedTestDispatcher(testScheduler)))
         advanceUntilIdle()
 
-        // When / Then
+        verify { currentTeamDatasource.isDonationCorrectionChecked = true }
+        coVerify(exactly = 0) { teamDao.findById(any()) }
         sut.currentTeam.test {
             expectThat(awaitItem()).isNull()
             cancelAndIgnoreRemainingEvents()
@@ -96,7 +97,7 @@ class TeamRepositoryTest {
         val sut = newSut(TestScope(UnconfinedTestDispatcher(testScheduler)))
         advanceUntilIdle()
 
-        // When / Then
+        verify { currentTeamDatasource.isDonationCorrectionChecked = true }
         sut.currentTeam.test {
             expectThat(awaitItem()).isNull()
             cancelAndIgnoreRemainingEvents()
@@ -111,7 +112,6 @@ class TeamRepositoryTest {
             if (storedTeamId.isCaptured) storedTeamId.captured else CurrentTeamDatasource.EMPTY_TEAM
         }
         every { currentTeamDatasource.currentTeam = capture(storedTeamId) } just Runs
-        coEvery { teamDao.findById(CurrentTeamDatasource.EMPTY_TEAM) } returns null
         coEvery { teamDao.findById(7) } returns teamBdFixture(teamId = 7)
         every { teamDao.getTeamFlow(7) } returns flowOf(teamBdFixture(teamId = 7))
         every { characterDao.findByTeamIdFlow(7) } returns flowOf(emptyList())
@@ -160,7 +160,6 @@ class TeamRepositoryTest {
     fun `given DAO has a team and characters when getTeamInfo then a ShortTeamInfo is built from them`() = runTest(UnconfinedTestDispatcher()) {
         // Given
         every { currentTeamDatasource.currentTeam } returns CurrentTeamDatasource.EMPTY_TEAM
-        coEvery { teamDao.findById(CurrentTeamDatasource.EMPTY_TEAM) } returns null
         coEvery { teamDao.findById(10) } returns teamBdFixture(teamId = 10)
         coEvery { characterDao.findByTeamId(10) } returns listOf(
             characterBdFixture(characterId = 1, teamId = 10, isAlive = true),
@@ -181,7 +180,6 @@ class TeamRepositoryTest {
     fun `given the team is missing when getTeamInfo then null is returned and characterDao is not hit`() = runTest(UnconfinedTestDispatcher()) {
         // Given
         every { currentTeamDatasource.currentTeam } returns CurrentTeamDatasource.EMPTY_TEAM
-        coEvery { teamDao.findById(CurrentTeamDatasource.EMPTY_TEAM) } returns null
         coEvery { teamDao.findById(10) } returns null
         val sut = newSut(TestScope(UnconfinedTestDispatcher(testScheduler)))
 
@@ -298,15 +296,13 @@ class TeamRepositoryTest {
     }
 
     @Test
-    fun `given a team with churchValue 30 when donate then DAO is updated with 40 and 40 is returned`() = runTest(UnconfinedTestDispatcher()) {
+    fun `updateChurchDonate saves and returns the supplied value`() = runTest(UnconfinedTestDispatcher()) {
         // Given
         every { currentTeamDatasource.currentTeam } returns CurrentTeamDatasource.EMPTY_TEAM
-        coEvery { teamDao.findById(CurrentTeamDatasource.EMPTY_TEAM) } returns null
-        coEvery { teamDao.findById(5) } returns teamBdFixture(teamId = 5, churchValue = 30)
         val sut = newSut(TestScope(UnconfinedTestDispatcher(testScheduler)))
 
         // When
-        val result = sut.donate(5)
+        val result = sut.updateChurchDonate(5, 40)
 
         // Then
         expectThat(result).isEqualTo(40)
@@ -314,14 +310,14 @@ class TeamRepositoryTest {
     }
 
     @Test
-    fun `given the team is missing when donate then DAO is updated with 0 and 0 is returned`() = runTest(UnconfinedTestDispatcher()) {
+    fun `updateChurchDonate accepts zero`() = runTest(UnconfinedTestDispatcher()) {
         // Given
         every { currentTeamDatasource.currentTeam } returns CurrentTeamDatasource.EMPTY_TEAM
         coEvery { teamDao.findById(any()) } returns null
         val sut = newSut(TestScope(UnconfinedTestDispatcher(testScheduler)))
 
         // When
-        val result = sut.donate(5)
+        val result = sut.updateChurchDonate(5, 0)
 
         // Then
         expectThat(result).isEqualTo(0)
@@ -400,7 +396,7 @@ class TeamRepositoryTest {
             name: String = "Squad",
             packs: List<String> = listOf("MAIN"),
             difficultyLevel: Int = 0,
-            churchValue: Int = 100,
+            churchValue: Int = 0,
             reputation: Int = 0,
         ): TeamBd = TeamBd(
             teamId = teamId,

@@ -94,7 +94,7 @@ class GetTeamProsperityUseCaseTest {
         val result = sut(64)
         expectThat(result.prosperityLevel).isEqualTo(9)
         expectThat(result.prosperityLevelValue).isEqualTo(0)
-        expectThat(result.prosperityRange).isEqualTo(IntRange(0, 0))
+        expectThat(result.prosperityRange).isEqualTo(IntRange(0, 1))
         expectThat(result.isMax).isTrue()
     }
 }

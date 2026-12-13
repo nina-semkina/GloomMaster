@@ -20,7 +20,6 @@ import com.rumpilstilstkin.gloommaster.designsystem.icons.AppIcon
 import com.rumpilstilstkin.gloommaster.designsystem.icons.NavigationIcon
 import com.rumpilstilstkin.gloommaster.designsystem.theme.GloomhavenMasterTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfirmationDeleteDialog(
     title: String,

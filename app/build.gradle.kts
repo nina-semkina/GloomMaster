@@ -12,7 +12,6 @@ plugins {
 android {
     enableKotlin = true
     namespace = "com.rumpilstilstkin.gloommaster"
-    compileSdk = 37
 
     testBuildType = "benchmark"
 

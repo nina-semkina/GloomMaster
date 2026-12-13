@@ -30,7 +30,9 @@ sealed interface TeamTabAction {
 
     data object RestoreLastScenario : TeamTabAction
 
-    data object Donate : TeamTabAction
+    data class Donate(
+        val value: Int,
+    ) : TeamTabAction
 
     data class SelectScenario(
         val scenario: ShortScenarioUI,

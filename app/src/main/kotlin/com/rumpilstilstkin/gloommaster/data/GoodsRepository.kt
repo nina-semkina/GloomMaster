@@ -72,6 +72,13 @@ class GoodsRepository @Inject constructor(
         teamGoodDao.insertAll(entities)
     }
 
+    suspend fun removeGoodsFromTeamByNumbers(
+        teamId: Int,
+        numbers: List<Int>,
+    ) {
+        teamGoodDao.deleteByNumbers(teamId, numbers)
+    }
+
     suspend fun removeGoodFromTeam(
         teamId: Int,
         goodId: Int,

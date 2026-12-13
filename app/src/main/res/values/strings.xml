@@ -140,6 +140,12 @@
     <string name="select_team">Select Team</string>
     <string name="team_settings">Team Settings</string>
     <string name="delete_scenario">Delete Scenario</string>
+    <string name="donation_correction_title">The initial donation total has changed</string>
+    <string name="donation_correction_description">When your team was created, 100 gold was automatically added to the donation total. Would you like to subtract it from the total? This will not affect prosperity or the items in the shop.</string>
+    <string name="donation_correction_apply">Yes</string>
+    <string name="donation_correction_keep">No</string>
+    <string name="delete_prosperity_goods_dialog_title">Prosperity level decreased</string>
+    <string name="delete_prosperity_goods_dialog_description">Remove the items unlocked at prosperity level %1$d from the team shop?</string>
     <string name="delete_scenario_dialog_title">Delete scenario.</string>
     <string name="delete_scenario_dialog_description">Are you sure you want to delete scenario %1$s from the scenario list?</string>
     <string name="ok">OK</string>

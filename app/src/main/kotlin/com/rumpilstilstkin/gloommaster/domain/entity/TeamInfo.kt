@@ -75,7 +75,7 @@ data class ShortTeamInfoWithTranslations(
             prosperity = 20,
             packs = listOf(PackType.MAIN),
             aliveCharacterIds = listOf(1, 2, 3),
-            churchValue = 100,
+            churchValue = 0,
             difficultyLevel = DifficultyLevel.NORMAL,
         )
     }
@@ -114,7 +114,7 @@ data class ShortTeamInfo(
             prosperity = prosperity,
             packs = packs,
             aliveCharacterIds = listOf(1, 2, 3),
-            churchValue = 100,
+            churchValue = 0,
             difficultyLevel = difficultyLevel,
             countRetiredCharacters = 0,
         )

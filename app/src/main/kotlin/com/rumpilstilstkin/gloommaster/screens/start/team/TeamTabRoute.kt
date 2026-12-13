@@ -22,7 +22,7 @@ fun TeamTabRoute(
         openTeamAchievements = { viewModel.onAction(TeamTabAction.OpenTeamAchievements) },
         openGlobalAchievements = { viewModel.onAction(TeamTabAction.OpenGlobalAchievements) },
         playCurrentScenario = { viewModel.onAction(TeamTabAction.RestoreLastScenario) },
-        donate = { viewModel.onAction(TeamTabAction.Donate) },
+        donate = { viewModel.onAction(TeamTabAction.Donate(it)) },
     )
 
     LaunchedScreenEffect(

@@ -154,7 +154,7 @@ class ExportTeamRepositoryTest {
             reputation = 0,
             prosperity = 0,
             packs = listOf(PackType.MAIN),
-            churchValue = 100,
+            churchValue = 0,
             difficultyLevel = DifficultyLevel.NORMAL,
             countRetiredCharacters = 0,
         )

@@ -11,7 +11,7 @@ data class TeamBd(
     val achievements: List<Achievement> = emptyList(),
     val reputation: Int = 0,
     val prosperity: Int = 0,
-    val churchValue: Int = 100,
+    val churchValue: Int = 0,
     val packs: List<String>,
     val difficultyLevel: Int = 0,
 )
